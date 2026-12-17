@@ -1,11 +1,11 @@
 ---
 title: Sarvam AI
-description: "Configure Sarvam AI as an LLM provider in Mem0, specializing in Indian language support with the Sarvam-M model."
+description: "Configure Sarvam AI as an LLM provider in Mem0, with Sarvam 105B and open-weight models served from India."
 ---
 
-**Sarvam AI** is an Indian AI company developing language models with a focus on Indian languages and cultural context. Their latest model **Sarvam-M** is designed to understand and generate content in multiple Indian languages while maintaining high performance in English.
+**Sarvam AI** is an Indian AI company building models for Indian languages. Its Chat Completions API serves **Sarvam 105B**, trained for 22 Indian languages and English, alongside open-weight models such as GLM 5.3, DeepSeek V4.1 Flash, Qwen 3.8 and Gemma 4.
 
-To use Sarvam AI's models, please set the `SARVAM_API_KEY` which you can get from their [platform](https://dashboard.sarvam.ai/).
+To use Sarvam AI's models, set `SARVAM_API_KEY`, which you can get from the [Sarvam dashboard](https://dashboard.sarvam.ai/). Mem0 calls `https://api.sarvam.ai/v2` and uses `sarvam-105b` unless you choose another model.
 
 ## Usage
 
@@ -21,7 +21,7 @@ config = {
     "llm": {
         "provider": "sarvam",
         "config": {
-            "model": "sarvam-m",
+            "model": "sarvam-105b",
             "temperature": 0.7,
         }
     }
@@ -46,7 +46,7 @@ const config = {
     provider: 'sarvam',
     config: {
       apiKey: process.env.SARVAM_API_KEY || '',
-      model: 'sarvam-m',
+      model: 'sarvam-105b',
       temperature: 0.7,
     },
   },
@@ -64,6 +64,20 @@ await memory.add(messages, { userId: 'alex' });
 
 </CodeGroup>
 
+## Models
+
+| Model | Notes |
+| --- | --- |
+| `sarvam-105b` | Default. Indian languages, reasoning and agentic tasks; 128K context |
+| `sarvam-105b-conversations` | Real-time dialogue, runs without reasoning; 32K context |
+| `glm5.3`, `glm5.3-flash` | Always reason; 1M context |
+| `deepseekv4.1-flash-1214`, `deepseekv4.1-flash-1017` | Reason by default; 1M context |
+| `qwen38-27b`, `gemma4` | 262K context |
+
+See [Sarvam's model list](https://docs.sarvam.ai/api/token-factory/models) for every model, its reasoning levels and pricing.
+
+Reasoning tokens count toward `max_tokens` (2,000 by default in Mem0). Mem0 asks for JSON output when it extracts memories, which keeps that step short; raise `max_tokens` if you also set a high `reasoning_effort`.
+
 ## Advanced Usage with Sarvam-Specific Features
 
 ```python
@@ -75,13 +89,13 @@ config = {
         "provider": "sarvam",
         "config": {
             "model": {
-                "name": "sarvam-m",
-                "reasoning_effort": "high",  # Enable advanced reasoning
+                "name": "sarvam-105b",
+                "reasoning_effort": "high",  # low, medium or high; "none" turns reasoning off
                 "frequency_penalty": 0.1,    # Reduce repetition
                 "seed": 42                   # For deterministic outputs
             },
             "temperature": 0.3,
-            "max_tokens": 2000,
+            "max_tokens": 4000,
             "api_key": "your-sarvam-api-key"
         }
     }
@@ -96,6 +110,8 @@ messages = [
 ]
 m.add(messages, user_id="rajesh", metadata={"language": "hindi", "topic": "banking"})
 ```
+
+To send requests through a proxy or gateway in front of Sarvam, set `sarvam_base_url` in the config or the `SARVAM_API_BASE` environment variable.
 
 ## Config
 

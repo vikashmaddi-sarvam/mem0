@@ -9,7 +9,7 @@ import { LLMResponse } from "./base";
  * and overrides the connection defaults — mirroring `mem0/llms/sarvam.py` in the
  * Python SDK. The API key resolves from `config.apiKey` or the `SARVAM_API_KEY`
  * env var, and the base URL from `config.baseURL`, `SARVAM_API_BASE`, else
- * `https://api.sarvam.ai/v1`.
+ * `https://api.sarvam.ai/v2`, and the model defaults to `sarvam-105b`.
  */
 export class SarvamLLM extends OpenAILLM {
   constructor(config: LLMConfig) {
@@ -23,8 +23,8 @@ export class SarvamLLM extends OpenAILLM {
       baseURL:
         config.baseURL ||
         process.env.SARVAM_API_BASE ||
-        "https://api.sarvam.ai/v1",
-      model: config.model || "sarvam-m",
+        "https://api.sarvam.ai/v2",
+      model: config.model || "sarvam-105b",
     });
   }
 

@@ -32,7 +32,7 @@ describe("SarvamLLM (unit)", () => {
     process.env = ORIGINAL_ENV;
   });
 
-  it("defaults to sarvam-m and the Sarvam base URL (matching the Python provider)", async () => {
+  it("defaults to sarvam-105b on the /v2 Sarvam base URL (matching the Python provider)", async () => {
     const llm = new SarvamLLM({ apiKey: "test-key" });
     const result = await llm.generateResponse([
       { role: "user", content: "hello" },
@@ -41,25 +41,25 @@ describe("SarvamLLM (unit)", () => {
     expect(mockOpenAICtor).toHaveBeenCalledWith(
       expect.objectContaining({
         apiKey: "test-key",
-        baseURL: "https://api.sarvam.ai/v1",
+        baseURL: "https://api.sarvam.ai/v2",
       }),
     );
     expect(mockCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ model: "sarvam-m" }),
+      expect.objectContaining({ model: "sarvam-105b" }),
     );
     expect(result).toBe("hi");
   });
 
   it("resolves SARVAM_API_KEY / SARVAM_API_BASE from the environment", () => {
     process.env.SARVAM_API_KEY = "env-key";
-    process.env.SARVAM_API_BASE = "https://custom.sarvam.ai/v1";
+    process.env.SARVAM_API_BASE = "https://custom.sarvam.ai/v2";
 
     new SarvamLLM({});
 
     expect(mockOpenAICtor).toHaveBeenCalledWith(
       expect.objectContaining({
         apiKey: "env-key",
-        baseURL: "https://custom.sarvam.ai/v1",
+        baseURL: "https://custom.sarvam.ai/v2",
       }),
     );
   });
@@ -70,7 +70,7 @@ describe("SarvamLLM (unit)", () => {
     const llm = new SarvamLLM({
       apiKey: "explicit-key",
       baseURL: "https://proxy.example.com/v1",
-      model: "sarvam-2b",
+      model: "sarvam-105b-conversations",
     });
     await llm.generateResponse([{ role: "user", content: "hello" }]);
 
@@ -81,7 +81,7 @@ describe("SarvamLLM (unit)", () => {
       }),
     );
     expect(mockCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ model: "sarvam-2b" }),
+      expect.objectContaining({ model: "sarvam-105b-conversations" }),
     );
   });
 
